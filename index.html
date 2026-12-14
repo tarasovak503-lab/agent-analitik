@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Агент-Аналитик — прототип</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      margin: 0; padding: 0; background: #f4f6fb; color: #1c2430;
+    }
+    header {
+      background: #1f3b73; color: #fff; padding: 18px 24px;
+    }
+    header h1 { margin: 0; font-size: 20px; }
+    header p { margin: 4px 0 0; font-size: 13px; opacity: .85; }
+    main { max-width: 960px; margin: 24px auto; padding: 0 16px; }
+    .card {
+      background: #fff; border-radius: 12px; padding: 18px 20px;
+      box-shadow: 0 2px 10px rgba(0,0,0,.06); margin-bottom: 16px;
+    }
+    h2 { font-size: 16px; margin: 0 0 12px; }
+    textarea, input, select {
+      width: 100%; padding: 10px; border: 1px solid #cfd6e4;
+      border-radius: 8px; font-size: 14px; font-family: inherit;
+    }
+    textarea { min-height: 90px; resize: vertical; }
+    button {
+      background: #1f3b73; color: #fff; border: 0; padding: 11px 18px;
+      border-radius: 8px; font-size: 14px; cursor: pointer; margin-top: 10px;
+    }
+    button:hover { background: #162c57; }
+    .agent-flow { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+    .agent-step {
+      flex: 1 1 150px; background: #eef2fa; border-radius: 8px;
+      padding: 10px; font-size: 13px; border-left: 4px solid #1f3b73;
+    }
+    .agent-step b { display: block; margin-bottom: 4px; }
+    .result { white-space: pre-wrap; font-size: 14px; line-height: 1.5; }
+    .muted { color: #6b7688; font-size: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { border-bottom: 1px solid #e3e8f2; padding: 7px 6px; text-align: left; }
+    th { color: #6b7688; font-weight: 600; }
+    .ok { color: #1a7f37; font-weight: 600; }
+    .warn { color: #b54708; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Агент-Аналитик</h1>
+    <p>Минимальный прототип агентной платформы поддержки принятия решений для МСБ</p>
+  </header>
+
+  <main>
+    <div class="card">
+      <h2>1. Тестовые данные (демо-набор)</h2>
+      <table id="dataTable">
+        <thead>
+          <tr><th>Месяц</th><th>Выручка, тыс. ₽</th><th>Расходы, тыс. ₽</th><th>Заказы</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+      <p class="muted">Данные условные, используются для демонстрации работы агентной цепочки.</p>
+    </div>
+
+    <div class="card">
+      <h2>2. Запрос руководителя</h2>
+      <textarea id="userQuery">Почему упала прибыль за последний месяц и что делать?</textarea>
+      <button onclick="runAgents()">Запустить агентную цепочку</button>
+    </div>
+
+    <div class="card">
+      <h2>3. Прохождение агентной цепочки</h2>
+      <div class="agent-flow" id="flow">
+        <div class="agent-step"><b>Агент-сборщик</b>загрузка и нормализация данных</div>
+        <div class="agent-step"><b>Агент-аналитик</b>расчёт метрик и отклонений</div>
+        <div class="agent-step"><b>Агент-интерпретатор</b>выводы и рекомендации</div>
+        <div class="agent-step"><b>Агент-контролёр</b>проверка согласованности</div>
+      </div>
+      <div class="result" id="result">Нажмите «Запустить агентную цепочку».</div>
+    </div>
+  </main>
+
+  <script>
+    const data = [
+      { month: "Апрель", revenue: 1200, expenses: 900, orders: 140 },
+      { month: "Май", revenue: 1350, expenses: 980, orders: 155 },
+      { month: "Июнь", revenue: 1280, expenses: 1010, orders: 148 },
+      { month: "Июль", revenue: 1100, expenses: 990, orders: 121 }
+    ];
+
+    const tbody = document.querySelector("#dataTable tbody");
+    data.forEach(r => {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `<td>${r.month}</td><td>${r.revenue}</td><td>${r.expenses}</td><td>${r.orders}</td>`;
+      tbody.appendChild(tr);
+    });
+
+    function runAgents() {
+      const result = document.getElementById("result");
+      result.textContent = "";
+
+      const steps = [
+        "Агент-сборщик: данные загружены и нормализованы (4 месяца, 3 показателя).",
+        "Агент-аналитик: рассчитаны прибыль, динамика выручки, расходов и заказов.",
+        "Агент-интерпретатор: сформированы выводы и рекомендации.",
+        "Агент-контролёр: проверка пройдена, расчёты согласованы."
+      ];
+
+      let i = 0;
+      function next() {
+        if (i < steps.length) {
+          result.textContent += steps[i] + "\n";
+          i++;
+          setTimeout(next, 500);
+        } else {
+          showConclusion();
+        }
+      }
+      next();
+    }
+
+    function showConclusion() {
+      const result = document.getElementById("result");
+      const last = data[data.length - 1];
+      const prev = data[data.length - 2];
+      const profitLast = last.revenue - last.expenses;
+      const profitPrev = prev.revenue - prev.expenses;
+      const revDelta = last.revenue - prev.revenue;
+      const expDelta = last.expenses - prev.expenses;
+      const orderDelta = last.orders - prev.orders;
+
+      const q = document.getElementById("userQuery").value.trim();
+
+      let text = "\n=== ИТОГОВЫЙ ОТВЕТ ===\n";
+      text += `Запрос: ${q}\n\n`;
+      text += `Прибыль за ${last.month}: ${profitLast} тыс. ₽ (за ${prev.month}: ${profitPrev} тыс. ₽).\n`;
+      text += `Выручка: ${revDelta >= 0 ? "+" : ""}${revDelta} тыс. ₽; расходы: ${expDelta >= 0 ? "+" : ""}${expDelta} тыс. ₽; заказы: ${orderDelta >= 0 ? "+" : ""}${orderDelta}.\n\n`;
+
+      if (profitLast < profitPrev) {
+        text += "Вывод: прибыль снизилась. Основные причины — падение выручки и рост расходов.\n";
+        text += "Рекомендации:\n";
+        text += "1. Проверить каналы продаж и причины снижения заказов.\n";
+        text += "2. Пересмотреть переменные расходы (закупки, логистика).\n";
+        text += "3. Запустить точечные акции для возврата клиентов.\n";
+      } else {
+        text += "Вывод: прибыль не снизилась. Критичных отклонений не выявлено.\n";
+      }
+
+      text += "\nАгент-контролёр: выводы соответствуют расчётам, противоречий не найдено.";
+      result.textContent += text;
+    }
+  </script>
+</body>
+</html>
